@@ -101,6 +101,7 @@ enum SettingsIndex {
         e(.behavior, "Live Wallpapers", "Game-style scenes", "synthwave neon retro 80s grid rain city cyberpunk pixel art sunset hyperspace warp stars matrix code rain"),
         e(.behavior, "Shortcuts", "Open App Launcher", "launcher launchpad apps grid all apps folders open app system settings pages wifi bluetooth places"),
         e(.behavior, "Shortcuts", "⌘Space opens the App Launcher", "spotlight command space cmd space rebind spotlight replace spotlight launcher"),
+        e(.widgets, "Homework", "Homework classes & reminders", "homework assignment class classes due date school tracker teachmore import period reminder alert"),
         e(.widgets, "Notes", "Sync with Apple Notes", "apple notes icloud iphone ipad sync notes backup two way"),
         e(.behavior, "Updates", "Update automatically", "update updates upgrade new version check download install release github auto"),
         e(.behavior, "Hide notch", "Hide the notch completely", "hide disable test exam presentation invisible off"),

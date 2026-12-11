@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.11
+
+### New
+- **Homework tracker.** Type in your homework, pick its class and set when it's due. As you type, Apple's on-device AI picks the class for you (marked ✨), learning from your earlier homework; pick one yourself and it stays. It shows in a new Homework box on Home and in Tools › Homework. You can set a priority, make it repeat daily, on weekdays or weekly, and Onyx reminds you at 7 PM the evening before and an hour before it's due. Manage your classes in Settings › Widgets › Homework, or import them from your Academy Sign-Up teachers. Onyx AI can answer "what homework do I have?".
+
 ## 2.0.10
 
 ### New

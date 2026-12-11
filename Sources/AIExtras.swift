@@ -248,6 +248,8 @@ enum Briefing {
             for t in due { out.append("To do today: \(t).") }
         }
 
+        let hw = HomeworkStore.shared.open.filter { $0.due < now.addingTimeInterval(48 * 3600) }
+        for h in hw.prefix(5) { out.append((h.overdue ? "Overdue homework: " : "Homework due: ") + HomeworkStore.shared.summary(h) + ".") }
         let canvas = CanvasService.shared.items.filter { ($0.due ?? .distantFuture) < now.addingTimeInterval(48 * 3600) }
         let overdue = canvas.filter(\.overdue)
         if !overdue.isEmpty { out.append("Overdue on Canvas: " + overdue.prefix(3).map { "\($0.title) (\($0.course))" }.joined(separator: "; ") + ".") }

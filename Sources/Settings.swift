@@ -680,6 +680,8 @@ struct WidgetsSettings: View {
                 }
             } header: { Text("Home boxes") }
 
+            HomeworkSettingsSection()
+
             Section("File Shelf") {
                 Toggle("Bookshelf look", isOn: $bookshelf)
                 VStack(alignment: .leading, spacing: 2) {

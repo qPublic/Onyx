@@ -178,7 +178,7 @@ private func courseColor(_ name: String) -> Color {
     return palette[Int(name.utf8.reduce(5381) { ($0 &* 33) &+ UInt64($1) } % UInt64(palette.count))]
 }
 
-private func dueText(_ d: Date?) -> String {
+func dueText(_ d: Date?) -> String {
     guard let d else { return "No due date" }
     let cal = Calendar.current
     let time = d.formatted(date: .omitted, time: .shortened)

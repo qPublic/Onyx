@@ -58,6 +58,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             return
         }
+        // Debug: ONYX_HOMEWORK_TEST=<dir> checks the homework tracker into homework.log, before any services start.
+        if let dir = ProcessInfo.processInfo.environment["ONYX_HOMEWORK_TEST"] {
+            var log: [String] = []
+            FeatureSelfTest.homeworkChecks(dir) { log.append(($1 ? "PASS " : "FAIL ") + $0) }
+            log.append(log.contains { $0.hasPrefix("FAIL") } ? "SOME FAILED" : "ALL PASSED")
+            try? log.joined(separator: "\n").write(toFile: dir + "/homework.log", atomically: true, encoding: .utf8)
+            // The Home box and the Tools list, offscreen, with made-up work.
+            HomeworkStore.testFile = URL(fileURLWithPath: dir + "/homework-shots.json")
+            try? FileManager.default.removeItem(at: HomeworkStore.testFile!)
+            let s = HomeworkStore.shared; s.load()
+            let a = s.addClass("Biology"), b = s.addClass("Algebra")
+            s.add(title: "Lab report", classID: a, due: Date().addingTimeInterval(-3600))
+            s.add(title: "Problem set 7", classID: b, due: Date().addingTimeInterval(5 * 3600), priority: .high)
+            s.add(title: "Read chapter 4", classID: a, due: Date().addingTimeInterval(30 * 3600), repeats: .weekly)
+            // The on-device model's class guesses, for a look (it varies, so not pass/fail). The shots come after them and
+            // exit right away: their offscreen views crash the app if launch is let to finish.
+            Task { @MainActor in
+                let e = s.addClass("English"), names = [a: "Biology", b: "Algebra", e: "English"]
+                var out: [String] = []
+                for t in ["Solve quadratic equations worksheet", "Essay on The Great Gatsby", "Cell membrane diagram", "asdf"] {
+                    out.append("GUESS \(t) -> \((await s.guessClass(t)).flatMap { names[$0] } ?? "none")")
+                }
+                try? ((log + out).joined(separator: "\n")).write(toFile: dir + "/homework.log", atomically: true, encoding: .utf8)
+                Snapshot.shotView("homework-home", dir, size: CGSize(width: 320, height: 200), HomeworkPanel().padding(6).background(Color(white: 0.15)).environment(\.colorScheme, .dark))
+                Snapshot.shotView("homework-add", dir, size: CGSize(width: 300, height: 70), HomeworkAddRow().padding(6).background(Color(white: 0.15)).environment(\.colorScheme, .dark))
+                Snapshot.shotView("homework-tools", dir, size: CGSize(width: 540, height: 200), Card { HomeworkView() }.padding(6).background(Color(white: 0.15)).environment(\.colorScheme, .dark))
+                exit(0)
+            }
+            return
+        }
         // Debug: ONYX_SCENESHOT=<dir> renders the GPU scenes to PNGs (see SceneShots), before any services start.
         if let dir = ProcessInfo.processInfo.environment["ONYX_SCENESHOT"] { SceneShots.run(dir) }
         // Debug: ONYX_LOOPTEST=<dir> builds an AI loop end to end (see LoopSelfTest), before any services start.
@@ -182,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         OptimizeService.shared.start()          // low-disk alert + optional weekly clean
         AutoQuit.shared.start()                 // optional: quit apps that have no windows
         OnyxReminders.shared.start()            // AI-set reminders that ring in the notch
+        HomeworkStore.shared.start()            // homework you type in (its due-soon alerts are Onyx reminders)
         MainActor.assumeIsolated { Briefing.watch() }   // the morning briefing
         MainActor.assumeIsolated { MailWatch.shared.start() }   // events from your email (once an account is added)
         MainActor.assumeIsolated { ProtonVPN.shared.start() }   // Proton VPN status (macOS tells Onyx when it changes)

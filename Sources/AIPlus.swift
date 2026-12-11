@@ -106,6 +106,7 @@ enum PersonalSearch {
         for i in CanvasService.shared.items {
             docs.append(Hit(source: "Canvas", title: i.course, text: "\(i.title) — \(i.type.replacingOccurrences(of: "_", with: " "))" + (i.due.map { ", due \($0.formatted(date: .abbreviated, time: .shortened))" } ?? ""), score: 0))
         }
+        for h in HomeworkStore.shared.items { docs.append(Hit(source: "Homework", title: HomeworkStore.shared.cls(h.classID)?.name ?? "Homework", text: HomeworkStore.shared.summary(h) + (h.done != nil ? " (done)" : ""), score: 0)) }
         for r in OnyxReminders.shared.upcoming { docs.append(Hit(source: "Reminder", title: r.due.formatted(date: .abbreviated, time: .shortened), text: r.title, score: 0)) }
         if CalendarService.shared.authorized {
             let s = CalendarService.shared.store, now = Date()
@@ -356,11 +357,12 @@ extension AgentTools {
                 await MainActor.run { on ? Caffeinate.shared.enable(hours: nil) : Caffeinate.shared.disable() }
                 return on ? "Keeping the Mac awake" : "Stopped keeping the Mac awake"
             },
-            AgentTool(name: "canvas_due", description: "List what's due on Canvas (assignments, quizzes, discussions)", params: [], requires: ["canvas", "due", "homework", "assignment", "quiz", "class"]) { _ in
+            AgentTool(name: "canvas_due", description: "List the user's homework and what's due on Canvas (assignments, quizzes, discussions)", params: [], requires: ["canvas", "due", "homework", "assignment", "quiz", "class"]) { _ in
                 await MainActor.run {
+                    let hw = HomeworkStore.shared.open.prefix(10).map { "Homework: " + HomeworkStore.shared.summary($0) }.joined(separator: "\n")
                     let items = CanvasService.shared.items
-                    guard !items.isEmpty else { return CanvasService.shared.userName == nil ? "Canvas isn't connected (Settings › Live)." : "Nothing due on Canvas." }
-                    return items.prefix(10).map { "\($0.title) (\($0.course))" + ($0.due.map { " — due \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "") + ($0.overdue ? " OVERDUE" : "") }.joined(separator: "\n")
+                    guard !items.isEmpty else { return hw.isEmpty ? (CanvasService.shared.userName == nil ? "No homework added, and Canvas isn't connected (Settings › Live)." : "Nothing due.") : hw }
+                    return (hw.isEmpty ? "" : hw + "\n") + items.prefix(10).map { "\($0.title) (\($0.course))" + ($0.due.map { " — due \($0.formatted(date: .abbreviated, time: .shortened))" } ?? "") + ($0.overdue ? " OVERDUE" : "") }.joined(separator: "\n")
                 }
             },
             AgentTool(name: "create_note", description: "Make a new Onyx note", params: [("title", "Title", false), ("text", "The note's text", true)], requires: ["note"]) { a in

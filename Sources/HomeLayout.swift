@@ -4,7 +4,7 @@ import WebKit
 // MARK: - Customizable Home board (the big boxes: Music, Calendar, Weather, …)
 
 enum HomePanel: String, CaseIterable, Identifiable, Codable {
-    case music, calendar, weather, clock, notes, clipboard, stocks, events, shelf, mirror, bluetooth, timer, capture, system, fun, focusStatus, canvas, aquarium, calculator, colorPicker
+    case music, calendar, weather, clock, notes, clipboard, stocks, events, shelf, mirror, bluetooth, timer, capture, system, fun, focusStatus, canvas, aquarium, calculator, colorPicker, homework
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -28,6 +28,7 @@ enum HomePanel: String, CaseIterable, Identifiable, Codable {
         case .aquarium: "Aquarium Live"
         case .calculator: "Calculator"
         case .colorPicker: "Color Picker"
+        case .homework: "Homework"
         }
     }
     var icon: String {
@@ -52,6 +53,7 @@ enum HomePanel: String, CaseIterable, Identifiable, Codable {
         case .aquarium: "fish.fill"
         case .calculator: "equal.square.fill"
         case .colorPicker: "eyedropper.halffull"
+        case .homework: "book.closed.fill"
         }
     }
 }
@@ -195,6 +197,7 @@ struct PanelContent: View {
         case .aquarium: AquariumPanel()
         case .calculator: CalculatorPanel()
         case .colorPicker: ColorPickerPanel()
+        case .homework: HomeworkPanel()
         }
     }
 }

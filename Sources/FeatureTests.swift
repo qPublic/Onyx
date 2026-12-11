@@ -103,6 +103,8 @@ enum FeatureSelfTest {
         }
         for n in ["A", "B"] { UserDefaults().removePersistentDomain(forName: "onyx.selftest.\(n)") }
 
+        homeworkChecks(dir, check: check)
+
         // Live: the closest weather station to downtown Seattle (public data).
         let station = await WeatherSources.nearest(lat: 47.61, lon: -122.33)
         note("Nearest station to downtown Seattle: \(station.map { "\($0.name) (\($0.id), \($0.source)) \(String(format: "%.1f", $0.distanceKm)) km, \($0.tempC)°C, code \($0.code.map(String.init) ?? "–")" } ?? "none")")
@@ -126,6 +128,41 @@ enum FeatureSelfTest {
 
         note(fails == 0 ? "ALL PASSED" : "\(fails) FAILED")
         exit(0)
+    }
+
+    /// Homework: sorting, repeats, alert times, TeachMore import, saving (a scratch file; no reminders). Also ONYX_HOMEWORK_TEST=<dir>.
+    @MainActor static func homeworkChecks(_ dir: String, check: (String, Bool) -> Void) {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let mon = cal.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 23, minute: 59))!   // a Monday
+        let fri = cal.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 23, minute: 59))!
+        let early = cal.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 9))!
+        func hw(_ t: String, _ d: Date, _ p: HomeworkItem.Priority = .normal) -> HomeworkItem { HomeworkItem(title: t, classID: nil, due: d, priority: p) }
+        let order = HomeworkStore.sorted([hw("later", fri), hw("normal", early), hw("urgent", mon, .high)], cal: cal).map(\.title)
+        check("homework: soonest day first, high priority first within a day", order == ["urgent", "normal", "later"])
+        let sun = cal.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 12))!
+        check("homework: daily repeat is the next day", HomeworkStore.nextDue(mon, .daily, now: sun, cal: cal) == cal.date(byAdding: .day, value: 1, to: mon))
+        check("homework: weekday repeat skips the weekend", HomeworkStore.nextDue(fri, .weekdays, now: sun, cal: cal) == cal.date(byAdding: .day, value: 3, to: fri))
+        check("homework: weekly repeat lands after now", HomeworkStore.nextDue(mon, .weekly, now: cal.date(byAdding: .day, value: 10, to: mon)!, cal: cal) == cal.date(byAdding: .day, value: 14, to: mon))
+        let times = HomeworkStore.alertTimes(due: mon, evening: true, hourBefore: true, now: sun, cal: cal)
+        check("homework: alerts at 7 PM the evening before and an hour before",
+              times == [cal.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 19))!, mon.addingTimeInterval(-3600)])
+        check("homework: no alerts in the past", HomeworkStore.alertTimes(due: mon, evening: true, hourBefore: true, now: mon.addingTimeInterval(-60), cal: cal).isEmpty)
+        let p = HomeworkStore.parseTeacher("Okafor, Dana (Period 3)")
+        check("homework: TeachMore teacher name read", p.last == "Okafor" && p.period == 3)
+        HomeworkStore.testFile = URL(fileURLWithPath: dir + "/homework.json")
+        try? FileManager.default.removeItem(at: HomeworkStore.testFile!)
+        let s = HomeworkStore.shared; s.load()
+        let added = s.importTeachers([SchoolTeacher(id: "1", name: "Park, Lee (Period 2)", mine: true), SchoolTeacher(id: "2", name: "Brooks, Ana (Period 1)", mine: true),
+                                      SchoolTeacher(id: "3", name: "Moreau, Jo", mine: false)])
+        check("homework: import adds only your teachers, by period", added == 2 && s.classes.map(\.name) == ["P1 · Brooks", "P2 · Park"])
+        check("homework: import twice adds nothing", s.importTeachers([SchoolTeacher(id: "1", name: "Park, Lee (Period 2)", mine: true)]) == 0)
+        let item = s.add(title: "Worksheet 4", classID: s.classes.first?.id, due: Date().addingTimeInterval(86400), repeats: .daily)
+        check("homework: empty title refused", s.add(title: "  ", classID: nil, due: Date()) == nil)
+        if let item { s.toggle(item) }
+        check("homework: checking off a daily one adds the next", s.open.count == 1 && s.finished.count == 1 && s.open.first?.title == "Worksheet 4")
+        s.load()
+        check("homework: saved and read back", s.items.count == 2 && s.classes.count == 2)
+        HomeworkStore.testFile = nil; s.load()
     }
 
     @available(macOS 26, *)

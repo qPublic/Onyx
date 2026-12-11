@@ -1016,12 +1016,13 @@ struct MarketsView: View {
 
 struct ToolsTab: View {
     enum Tool: String, CaseIterable, Identifiable {
-        case clipboard = "Clipboard", notes = "Notes", timer = "Timer", focus = "Focus", workspaces = "Workspaces", mirror = "Mirror", bluetooth = "Bluetooth", capture = "Capture", system = "System", fun = "Fun"
+        case clipboard = "Clipboard", notes = "Notes", homework = "Homework", timer = "Timer", focus = "Focus", workspaces = "Workspaces", mirror = "Mirror", bluetooth = "Bluetooth", capture = "Capture", system = "System", fun = "Fun"
         var id: String { rawValue }
         var icon: String {
             switch self {
             case .clipboard: "doc.on.clipboard"
             case .notes: "note.text"
+            case .homework: "book.closed.fill"
             case .timer: "timer"
             case .focus: "scope"
             case .workspaces: "rectangle.3.group"
@@ -1055,6 +1056,7 @@ struct ToolsTab: View {
                 switch tool {
                 case .clipboard: ClipboardView()
                 case .notes: NotesView()
+                case .homework: HomeworkView()
                 case .timer: TimerView()
                 case .focus: FocusSessionView()
                 case .workspaces: WorkspacesView()

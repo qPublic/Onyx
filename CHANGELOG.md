@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.12
+
+### Improved
+- **Homework repeats.** The Repeat menu no longer has Daily; homework repeats on weekdays or weekly. Homework you already set to repeat daily keeps repeating.
+
 ## 2.0.11
 
 ### New

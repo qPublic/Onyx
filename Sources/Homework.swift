@@ -320,7 +320,7 @@ struct HomeworkAddRow: View {
                 DatePicker("", selection: $due, displayedComponents: [.date, .hourAndMinute]).labelsHidden().datePickerStyle(.field)
                 Menu {
                     Picker("Priority", selection: $priority) { ForEach(HomeworkItem.Priority.allCases, id: \.self) { Text($0.label) } }
-                    Picker("Repeat", selection: $repeats) { ForEach(HomeworkItem.Repeat.allCases, id: \.self) { Text($0.rawValue) } }
+                    Picker("Repeat", selection: $repeats) { ForEach(HomeworkItem.Repeat.allCases.filter { $0 != .daily }, id: \.self) { Text($0.rawValue) } }
                 } label: {
                     Image(systemName: priority == .high ? "exclamationmark.circle.fill" : repeats != .none ? "repeat.circle" : "ellipsis.circle")
                 }.menuStyle(.borderlessButton).fixedSize().help("Priority and repeat")
